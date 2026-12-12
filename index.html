@@ -3,67 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>資通安全概論測驗</title>
+<title>資通安全概論學習室｜教材、題庫與複習</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>資通安全概論測驗</h1>
-  <p>第1～3天重點整理與選擇題練習，每次 10 題</p>
+<header class="topbar">
+  <div><strong>資通安全概論學習室</strong><span>教材、題庫與複習</span></div>
+  <div class="top-badge">第1～3天 · 120題</div>
 </header>
-<nav>
-  <button data-tab="quiz" class="active">測驗</button>
-  <button data-tab="bank">題庫閱讀</button>
-  <button data-tab="summary">重點整理</button>
-  <button data-tab="history">測驗紀錄</button>
-  <button data-tab="wrong">錯題複習</button>
-  <button data-tab="sync">同步設定</button>
-</nav>
 <main>
-  <section id="tab-quiz">
-    <div id="quiz-setup" class="card">
-      <h2>選擇測驗範圍</h2>
-      <label class="check"><input type="checkbox" class="day-check" value="1" checked> 第1天（單元1～4）<span class="muted" id="count-1"></span></label>
-      <label class="check"><input type="checkbox" class="day-check" value="2" checked> 第2天（單元5～6）<span class="muted" id="count-2"></span></label>
-      <label class="check"><input type="checkbox" class="day-check" value="3" checked> 第3天（單元7～9）<span class="muted" id="count-3"></span></label>
-      <p class="muted">每次從勾選範圍隨機抽 10 題，四選一。</p>
-      <button id="start-btn" class="primary">開始測驗</button>
-      <p id="load-status" class="muted">題庫載入中…</p>
+  <!-- 總覽 -->
+  <section id="tab-home">
+    <h1>今天想從哪裡開始？</h1>
+    <p class="muted">循序累積，穩定掌握。教材、練習與複習都在同一處。</p>
+    <div id="unfinished"></div>
+    <div class="stats">
+      <div class="stat"><span>今日完成</span><strong id="stat-today">0</strong><small>題</small></div>
+      <div class="stat"><span>題庫完成率</span><strong id="stat-rate">0%</strong><small id="stat-rate-sub"></small></div>
+      <div class="stat"><span>待複習</span><strong id="stat-pending">0</strong><small>題</small></div>
+      <div class="stat"><span>近 7 日</span><strong id="stat-week">0</strong><small>題</small></div>
     </div>
-    <div id="quiz-area"></div>
-    <div id="result-area"></div>
-  </section>
-
-  <section id="tab-bank" hidden>
+    <div class="suggest">
+      <button class="suggest-card" data-go="practice"><strong>開始一回合練習</strong><span>選範圍、模式與題數</span></button>
+      <button class="suggest-card" data-go="review"><strong>複習待加強</strong><span>錯題、猜題與收藏</span></button>
+      <button class="suggest-card" data-go="study"><strong>閱讀學習內容</strong><span>先唸重點與題庫</span></button>
+    </div>
     <div class="card">
-      <h2>題庫閱讀</h2>
-      <p class="muted">先唸每一天的題目、正確答案和解析，再去測驗。可以搜尋關鍵字，或依單元篩選；也可以先隱藏答案，自己想完再看。</p>
-      <div class="row">
-        <button class="bank-day-btn active" data-day="1">第1天題庫</button>
-        <button class="bank-day-btn" data-day="2">第2天題庫</button>
-        <button class="bank-day-btn" data-day="3">第3天題庫</button>
-      </div>
-      <label>搜尋題目、選項或解析<input id="bank-search" type="text" placeholder="例如：資安法、通報、防火牆"></label>
-      <label>單元篩選<select id="bank-unit"><option value="">全部單元</option></select></label>
-      <label class="check"><input type="checkbox" id="bank-show-answer" checked> 顯示正確答案與解析</label>
-      <p id="bank-status" class="muted"></p>
-      <div id="bank-list"></div>
+      <h2>能力分析</h2>
+      <p id="weakest" class="muted"></p>
+      <div id="day-ability"></div>
     </div>
-  </section>
-
-  <section id="tab-summary" hidden>
-    <div class="card">
-      <h2>重點整理</h2>
-      <div class="row">
-        <button class="summary-btn" data-day="1">第1天</button>
-        <button class="summary-btn" data-day="2">第2天</button>
-        <button class="summary-btn" data-day="3">第3天</button>
-      </div>
-      <article id="summary-content" class="markdown">請選擇一天。</article>
-    </div>
-  </section>
-
-  <section id="tab-history" hidden>
     <div class="card">
       <h2>測驗紀錄</h2>
       <p id="history-summary" class="muted"></p>
@@ -71,49 +40,121 @@
     </div>
   </section>
 
-  <section id="tab-wrong" hidden>
-    <div class="card">
-      <h2>錯題複習</h2>
-      <p class="muted">這裡列出曾經答錯的題目。可全選或勾選部分題目再測一次；超過 10 題會自動分成每輪 10 題。</p>
-      <div class="row">
-        <button id="wrong-select-all">全選錯題</button>
-        <button id="wrong-select-unmastered">只選尚未答對</button>
-        <button id="wrong-clear">清除勾選</button>
-        <button id="wrong-start" class="primary">開始錯題測驗</button>
+  <!-- 開始練習 -->
+  <section id="tab-practice" hidden>
+    <div id="practice-setup">
+      <h1>開始練習</h1>
+      <div class="card">
+        <h2>模式</h2>
+        <div class="mode-grid">
+          <label class="mode-card"><input type="radio" name="mode" value="practice" checked><strong>練習模式</strong><span>每題作答後立即顯示解析</span></label>
+          <label class="mode-card"><input type="radio" name="mode" value="exam"><strong>考試模式</strong><span>全部作答後公布成績與解析</span></label>
+        </div>
+        <div class="two">
+          <label>題數<select id="quiz-count"><option>10</option><option>20</option><option>50</option><option value="all">目前範圍全部</option></select></label>
+          <label>每題限時<select id="quiz-timer"><option value="0">不限時</option><option value="60">60 秒</option><option value="90">90 秒</option></select></label>
+        </div>
       </div>
-      <p id="wrong-status" class="muted"></p>
-      <div id="wrong-list"></div>
+      <div class="card">
+        <div class="row between"><h2>選擇練習範圍</h2><div><button id="range-all">全選</button> <button id="range-clear">清除</button></div></div>
+        <div id="range-groups"></div>
+        <p id="range-summary" class="muted"></p>
+      </div>
+      <div class="startbar"><div><small>目前設定</small><strong id="setting-summary"></strong></div><button id="start-btn" class="primary big">開始練習</button></div>
+      <p id="load-status" class="muted"></p>
+    </div>
+    <div id="quiz-area"></div>
+    <div id="result-area"></div>
+  </section>
+
+  <!-- 學習內容 -->
+  <section id="tab-study" hidden>
+    <h1>學習內容</h1>
+    <div id="study-continue"></div>
+    <div class="segmented">
+      <button class="study-seg active" data-seg="material">教材</button>
+      <button class="study-seg" data-seg="bank">題目</button>
+    </div>
+    <div id="study-material">
+      <div class="row">
+        <button class="summary-btn active" data-day="1">第1天</button>
+        <button class="summary-btn" data-day="2">第2天</button>
+        <button class="summary-btn" data-day="3">第3天</button>
+        <button id="font-toggle">字級：標準</button>
+      </div>
+      <article id="summary-content" class="card markdown">載入中…</article>
+    </div>
+    <div id="study-bank" hidden>
+      <div class="card">
+        <label>搜尋<input id="bank-search" type="text" placeholder="搜尋題目、答案或解析…"></label>
+        <div class="two">
+          <label>天別<select id="bank-day"><option value="">全部</option><option value="1">第1天</option><option value="2">第2天</option><option value="3">第3天</option></select></label>
+          <label>題目狀態<select id="bank-status-filter"><option value="">全部</option><option value="unanswered">尚未作答</option><option value="wrong">錯題</option><option value="guess">猜題</option><option value="mastered">已掌握</option><option value="favorite">已收藏</option></select></label>
+        </div>
+        <p id="bank-status" class="muted"></p>
+        <div id="bank-list"></div>
+        <button id="bank-more">再顯示 50 題</button>
+      </div>
     </div>
   </section>
 
-  <section id="tab-sync" hidden>
+  <!-- 複習清單 -->
+  <section id="tab-review" hidden>
+    <h1>複習清單</h1>
+    <div class="segmented">
+      <button class="review-seg active" data-seg="pending">待加強</button>
+      <button class="review-seg" data-seg="mastered">已掌握</button>
+      <button class="review-seg" data-seg="favorites">收藏</button>
+    </div>
+    <div class="card">
+      <div class="row">
+        <button id="review-start" class="primary">開始複習測驗</button>
+        <span id="review-status" class="muted"></span>
+      </div>
+      <div id="review-list"></div>
+    </div>
+  </section>
+
+  <!-- 設定 -->
+  <section id="tab-settings" hidden>
+    <h1>設定</h1>
     <div class="card">
       <h2>跨裝置同步（GitHub Gist）</h2>
-      <p>網站和題庫放在公開 GitHub repo；你的測驗紀錄不會寫進公開 repo，而是同步到你自己的 secret Gist。</p>
+      <p>網站和題庫放在公開 GitHub repo；測驗紀錄、收藏、猜題與筆記同步到你自己的 secret Gist，不寫進公開 repo。</p>
       <ol>
-        <li>建立一個只勾選 <code>gist</code> 權限的 GitHub token：<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=cyber-quiz-sync" target="_blank" rel="noopener">建立 token</a></li>
-        <li>把 token 貼到下面，按「建立並上傳同步」，會自動建立 Gist 並顯示 Gist ID。</li>
-        <li>在另一台裝置打開同一個網站，貼上同一個 token 和 Gist ID，按「下載合併」。</li>
+        <li>建立只勾選 <code>gist</code> 權限的 token：<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=cyber-quiz-sync" target="_blank" rel="noopener">建立 token</a></li>
+        <li>貼上 token，按「建立並上傳同步」，記下 Gist ID。</li>
+        <li>其他裝置貼上同一 token 與 Gist ID，按「下載合併」。</li>
       </ol>
-      <p class="warn">Token 只存在你目前瀏覽器的 localStorage，不會上傳到網站 repo。不要把 token 分享給別人；不用時可在 GitHub 撤銷。</p>
+      <p class="warn">Token 只存在目前瀏覽器，不會上傳到網站 repo。不要分享 token。</p>
       <label>GitHub token<input id="sync-token" type="password" autocomplete="off" placeholder="ghp_…"></label>
-      <label>Gist ID<input id="sync-gist" type="text" autocomplete="off" placeholder="第一次同步可留空，自動建立"></label>
+      <label>Gist ID<input id="sync-gist" type="text" autocomplete="off" placeholder="第一次同步可留空"></label>
       <div class="row">
         <button id="sync-push" class="primary">建立並上傳同步</button>
         <button id="sync-pull">下載合併</button>
-        <button id="sync-clear">清除本機同步設定</button>
+        <button id="sync-clear">清除同步設定</button>
       </div>
       <p id="sync-status" class="muted"></p>
-      <hr>
-      <h3>備份檔案</h3>
+    </div>
+    <div class="card">
+      <h2>學習紀錄</h2>
       <div class="row">
-        <button id="export-btn">匯出紀錄 JSON</button>
-        <label class="file-btn">匯入紀錄 JSON<input id="import-file" type="file" accept="application/json" hidden></label>
+        <button id="export-btn">匯出備份（JSON）</button>
+        <label class="file-btn">匯入備份<input id="import-file" type="file" accept="application/json" hidden></label>
+        <button id="clear-records" class="danger">清除所有紀錄</button>
       </div>
+      <h2>關於題庫</h2>
+      <p class="muted">目前題庫：資通安全概論第1～3天 · 共 120 題<br>紀錄保存在瀏覽器，可用 GitHub Gist 同步，不需註冊登入網站。</p>
     </div>
   </section>
 </main>
-<footer>題目依上傳教材整理，作答紀錄預設存在本機瀏覽器，可用 GitHub Gist 同步。</footer>
+<nav class="bottomnav">
+  <button data-tab="home" class="active">總覽</button>
+  <button data-tab="practice">開始練習<span class="badge" id="badge-total">120</span></button>
+  <button data-tab="study">學習內容</button>
+  <button data-tab="review">複習清單<span class="badge" id="badge-pending">0</span></button>
+  <button data-tab="settings">設定</button>
+</nav>
 <script src="app.js"></script>
 </body>
 </html>

@@ -16,12 +16,12 @@ async function init(){
     $('#load-status').textContent=`題庫共 ${questions.length} 題，已載入。`;
   }catch(e){$('#load-status').textContent='題庫載入失敗，請確認網站是透過 http/https 開啟。';}
   const s=loadSync(); $('#sync-token').value=s.token||''; $('#sync-gist').value=s.gistId||'';
-  renderHistory(); renderWrong();
+  renderHistory(); renderWrong(); renderBank();
 }
 $$('nav button').forEach(b=>b.onclick=()=>{
   $$('nav button').forEach(x=>x.classList.toggle('active',x===b));
-  ['quiz','summary','history','wrong','sync'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);
-  if(b.dataset.tab==='history')renderHistory(); if(b.dataset.tab==='wrong')renderWrong();
+  ['quiz','bank','summary','history','wrong','sync'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);
+  if(b.dataset.tab==='history')renderHistory(); if(b.dataset.tab==='wrong')renderWrong(); if(b.dataset.tab==='bank')renderBank();
 });
 function switchTab(name){document.querySelector(`nav button[data-tab="${name}"]`).click();}
 
@@ -88,6 +88,27 @@ function renderHistory(){
   $('#history-summary').textContent=h.length?`共 ${h.length} 次測驗，平均 ${Math.round(h.reduce((s,a)=>s+a.score,0)/h.length)} 分，最近一次 ${h[0].score} 分。`:'目前還沒有測驗紀錄。';
   $('#history-list').innerHTML=h.map(a=>`<div class="history-item"><strong>${new Date(a.finishedAt).toLocaleString('zh-TW')}</strong>・${a.mode==='review'?'錯題測驗':'一般測驗'}・第${(a.days||[]).join('、')}天・<strong>${a.score} 分</strong>（${a.correctIds.length}/${a.total}）<details><summary>看這次錯題（${a.wrongIds.length} 題）</summary>${a.wrongIds.map(id=>{const q=byId.get(id);return q?`<p>${esc(q.question)}<br><strong>正解：${'ABCD'[q.answerIndex]}. ${esc(q.options[q.answerIndex])}</strong><br>${esc(q.explanation||'')}</p>`:''}).join('')||'<p>無錯題</p>'}</details></div>`).join('');
 }
+// Question bank reading
+let bankDay=1;
+function renderBank(){
+  if(!questions.length)return;
+  const dayQs=questions.filter(q=>q.day===bankDay);
+  const unitSel=$('#bank-unit'), currentUnit=unitSel.value;
+  const units=[...new Set(dayQs.map(q=>q.unit).filter(Boolean))];
+  unitSel.innerHTML='<option value="">全部單元</option>'+units.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');
+  unitSel.value=units.includes(currentUnit)?currentUnit:'';
+  const kw=$('#bank-search').value.trim().toLowerCase();
+  const show=$('#bank-show-answer').checked;
+  const list=dayQs.filter(q=>(!unitSel.value||q.unit===unitSel.value)&&(!kw||[q.question,q.unit,q.explanation,...q.options].join(' ').toLowerCase().includes(kw)));
+  $('#bank-status').textContent=`第${bankDay}天共 ${dayQs.length} 題，目前顯示 ${list.length} 題。`;
+  $('#bank-list').innerHTML=list.length?list.map((q,i)=>`<div class="bank-item"><h3>${i+1}. ${esc(q.question)}</h3><span class="tag">第${q.day}天</span><span class="tag">${esc(q.unit||'')}</span><span class="tag">${esc(q.source||'')}</span>`+
+    q.options.map((o,oi)=>`<div class="bank-option${show&&oi===q.answerIndex?' correct':''}">${'ABCD'[oi]}. ${esc(o)}${show&&oi===q.answerIndex?' ✓ 正確答案':''}</div>`).join('')+
+    (show?`<p class="bank-explain"><strong>解析：</strong>${esc(q.explanation||'')}</p>`:`<details><summary>看答案與解析</summary><p><strong>正確答案：${'ABCD'[q.answerIndex]}. ${esc(q.options[q.answerIndex])}</strong></p><p>${esc(q.explanation||'')}</p></details>`)+`</div>`).join(''):'<p class="muted">沒有符合條件的題目。</p>';
+}
+$$('.bank-day-btn').forEach(b=>b.onclick=()=>{bankDay=Number(b.dataset.day);$$('.bank-day-btn').forEach(x=>x.classList.toggle('active',x===b));$('#bank-unit').value='';renderBank();});
+$('#bank-search').addEventListener('input',renderBank);
+$('#bank-unit').addEventListener('change',renderBank);
+$('#bank-show-answer').addEventListener('change',renderBank);
 // Summary markdown (simple renderer)
 function mdToHtml(md){
   const lines=md.split(/\r?\n/);let html='',inList=false;

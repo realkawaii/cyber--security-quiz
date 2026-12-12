@@ -13,6 +13,7 @@
 </header>
 <nav>
   <button data-tab="quiz" class="active">測驗</button>
+  <button data-tab="bank">題庫閱讀</button>
   <button data-tab="summary">重點整理</button>
   <button data-tab="history">測驗紀錄</button>
   <button data-tab="wrong">錯題複習</button>
@@ -31,6 +32,23 @@
     </div>
     <div id="quiz-area"></div>
     <div id="result-area"></div>
+  </section>
+
+  <section id="tab-bank" hidden>
+    <div class="card">
+      <h2>題庫閱讀</h2>
+      <p class="muted">先唸每一天的題目、正確答案和解析，再去測驗。可以搜尋關鍵字，或依單元篩選；也可以先隱藏答案，自己想完再看。</p>
+      <div class="row">
+        <button class="bank-day-btn active" data-day="1">第1天題庫</button>
+        <button class="bank-day-btn" data-day="2">第2天題庫</button>
+        <button class="bank-day-btn" data-day="3">第3天題庫</button>
+      </div>
+      <label>搜尋題目、選項或解析<input id="bank-search" type="text" placeholder="例如：資安法、通報、防火牆"></label>
+      <label>單元篩選<select id="bank-unit"><option value="">全部單元</option></select></label>
+      <label class="check"><input type="checkbox" id="bank-show-answer" checked> 顯示正確答案與解析</label>
+      <p id="bank-status" class="muted"></p>
+      <div id="bank-list"></div>
+    </div>
   </section>
 
   <section id="tab-summary" hidden>

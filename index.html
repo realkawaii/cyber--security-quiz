@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資通安全概論測驗</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>資通安全概論測驗</h1>
+  <p>第1～3天重點整理與選擇題練習，每次 10 題</p>
+</header>
+<nav>
+  <button data-tab="quiz" class="active">測驗</button>
+  <button data-tab="summary">重點整理</button>
+  <button data-tab="history">測驗紀錄</button>
+  <button data-tab="wrong">錯題複習</button>
+  <button data-tab="sync">同步設定</button>
+</nav>
+<main>
+  <section id="tab-quiz">
+    <div id="quiz-setup" class="card">
+      <h2>選擇測驗範圍</h2>
+      <label class="check"><input type="checkbox" class="day-check" value="1" checked> 第1天（單元1～4）<span class="muted" id="count-1"></span></label>
+      <label class="check"><input type="checkbox" class="day-check" value="2" checked> 第2天（單元5～6）<span class="muted" id="count-2"></span></label>
+      <label class="check"><input type="checkbox" class="day-check" value="3" checked> 第3天（單元7～9）<span class="muted" id="count-3"></span></label>
+      <p class="muted">每次從勾選範圍隨機抽 10 題，四選一。</p>
+      <button id="start-btn" class="primary">開始測驗</button>
+      <p id="load-status" class="muted">題庫載入中…</p>
+    </div>
+    <div id="quiz-area"></div>
+    <div id="result-area"></div>
+  </section>
+
+  <section id="tab-summary" hidden>
+    <div class="card">
+      <h2>重點整理</h2>
+      <div class="row">
+        <button class="summary-btn" data-day="1">第1天</button>
+        <button class="summary-btn" data-day="2">第2天</button>
+        <button class="summary-btn" data-day="3">第3天</button>
+      </div>
+      <article id="summary-content" class="markdown">請選擇一天。</article>
+    </div>
+  </section>
+
+  <section id="tab-history" hidden>
+    <div class="card">
+      <h2>測驗紀錄</h2>
+      <p id="history-summary" class="muted"></p>
+      <div id="history-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-wrong" hidden>
+    <div class="card">
+      <h2>錯題複習</h2>
+      <p class="muted">這裡列出曾經答錯的題目。可全選或勾選部分題目再測一次；超過 10 題會自動分成每輪 10 題。</p>
+      <div class="row">
+        <button id="wrong-select-all">全選錯題</button>
+        <button id="wrong-select-unmastered">只選尚未答對</button>
+        <button id="wrong-clear">清除勾選</button>
+        <button id="wrong-start" class="primary">開始錯題測驗</button>
+      </div>
+      <p id="wrong-status" class="muted"></p>
+      <div id="wrong-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-sync" hidden>
+    <div class="card">
+      <h2>跨裝置同步（GitHub Gist）</h2>
+      <p>網站和題庫放在公開 GitHub repo；你的測驗紀錄不會寫進公開 repo，而是同步到你自己的 secret Gist。</p>
+      <ol>
+        <li>建立一個只勾選 <code>gist</code> 權限的 GitHub token：<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=cyber-quiz-sync" target="_blank" rel="noopener">建立 token</a></li>
+        <li>把 token 貼到下面，按「建立並上傳同步」，會自動建立 Gist 並顯示 Gist ID。</li>
+        <li>在另一台裝置打開同一個網站，貼上同一個 token 和 Gist ID，按「下載合併」。</li>
+      </ol>
+      <p class="warn">Token 只存在你目前瀏覽器的 localStorage，不會上傳到網站 repo。不要把 token 分享給別人；不用時可在 GitHub 撤銷。</p>
+      <label>GitHub token<input id="sync-token" type="password" autocomplete="off" placeholder="ghp_…"></label>
+      <label>Gist ID<input id="sync-gist" type="text" autocomplete="off" placeholder="第一次同步可留空，自動建立"></label>
+      <div class="row">
+        <button id="sync-push" class="primary">建立並上傳同步</button>
+        <button id="sync-pull">下載合併</button>
+        <button id="sync-clear">清除本機同步設定</button>
+      </div>
+      <p id="sync-status" class="muted"></p>
+      <hr>
+      <h3>備份檔案</h3>
+      <div class="row">
+        <button id="export-btn">匯出紀錄 JSON</button>
+        <label class="file-btn">匯入紀錄 JSON<input id="import-file" type="file" accept="application/json" hidden></label>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>題目依上傳教材整理，作答紀錄預設存在本機瀏覽器，可用 GitHub Gist 同步。</footer>
+<script src="app.js"></script>
+</body>
+</html>

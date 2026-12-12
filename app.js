@@ -245,7 +245,8 @@ $$('.review-seg').forEach(b=>b.onclick=()=>{reviewSeg=b.dataset.seg;$$('.review-
 function reviewQuestions(){const st=qStatus();return questions.filter(q=>{const s=st.get(q.id);return reviewSeg==='pending'?s.pending:reviewSeg==='mastered'?s.mastered:s.favorite;});}
 function renderReview(){
   if(!questions.length)return;const st=qStatus(),list=reviewQuestions();
-  $('#review-status').textContent=list.length?`共 ${list.length} 題，開始後每輪 10 題。`:'';
+  $('#review-status').textContent=list.length?`共 ${list.length} 題，開始後每輪 10 題。`:'目前沒有可複習的題目。';
+  $('#review-start').disabled=!list.length;
   $('#review-list').innerHTML=list.length?list.map(q=>questionCard(q,st.get(q.id))).join(''):'<p class="muted">目前沒有題目。答錯或標記猜題後，會自動加入待加強。</p>';
   bindCardButtons($('#review-list'));const pend=pendingQuestions().length;$('#badge-pending').textContent=pend;$('#stat-pending').textContent=pend;
 }
